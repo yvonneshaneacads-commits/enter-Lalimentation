@@ -1,13 +1,21 @@
 {
   "schema_version": 1,
   "site": {
-    "name": "Your App Name",
-    "default_title": "Your App Name",
-    "title_template": "%s | Your App Name",
-    "description": "Make any App yours with ease.",
-    "default_social_image": "https://coding-assets.oss-ap-southeast-1.aliyuncs.com/og-image.jpg",
+    "name": "L'alimentation",
+    "default_title": "L'alimentation",
+    "title_template": "%s | L'alimentation",
+    "description": "A warm shared cookbook for two kitchens: recipes, fridge, weekly plan and a kitchen journal.",
+    "default_social_image": "/og.png",
     "default_social_image_size": { "width": 1200, "height": 630 },
-    "logo": "/favicon.ico"
+    "logo": "/favicon.svg",
+    "locales": {
+      "fr": {
+        "name": "L'alimentation",
+        "default_title": "L'alimentation",
+        "title_template": "%s | L'alimentation",
+        "description": "Un livre de recettes chaleureux pour deux cuisines : recettes, frigo, plan de la semaine et journal de cuisine."
+      }
+    }
   },
   "indexing": "index",
   "ai": {

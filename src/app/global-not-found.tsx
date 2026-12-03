@@ -20,11 +20,12 @@ export default async function GlobalNotFound() {
         <EnterPreviewInstrumentation lang={fallbackLng} />
       </head>
       <body>
-        <main className="flex min-h-screen items-center justify-center bg-gray-100 px-6">
+        <main className="flex min-h-screen items-center justify-center bg-background px-6">
           <div className="text-center">
-            <h1 className="mb-4 text-4xl font-bold">404</h1>
-            <p className="mb-4 text-xl text-gray-600">{t("notFound.title")}</p>
-            <a href={languagePath(fallbackLng, "/")} className="text-blue-600 underline hover:text-blue-800">
+            <h1 className="mb-3 font-display text-4xl">404</h1>
+            <p className="mb-4 text-xl text-muted-foreground">{t("notFound.title")}</p>
+            <p className="mb-6 text-sm text-muted-foreground">{t("notFound.body")}</p>
+            <a href={languagePath(fallbackLng, "/")} className="rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90">
               {t("notFound.actions.backHome")}
             </a>
           </div>

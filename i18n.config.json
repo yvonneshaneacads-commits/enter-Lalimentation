@@ -8,6 +8,12 @@
       "label": "English",
       "detect": ["en"],
       "dir": "ltr"
+    },
+    {
+      "code": "fr",
+      "label": "Français",
+      "detect": ["fr"],
+      "dir": "ltr"
     }
   ]
 }

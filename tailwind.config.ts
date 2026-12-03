@@ -19,7 +19,28 @@ export default {
 			}
 		},
 		extend: {
+			fontFamily: {
+				sans: ['var(--font-sans)', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+				display: ['var(--font-display)', 'ui-serif', 'Georgia', 'serif'],
+			},
+			boxShadow: {
+				paper: '0 1px 2px rgba(59, 42, 33, 0.05), 0 18px 40px -28px rgba(59, 42, 33, 0.45)',
+				lift: '0 2px 4px rgba(59, 42, 33, 0.06), 0 26px 50px -24px rgba(59, 42, 33, 0.4)',
+			},
 			colors: {
+				sage: {
+					DEFAULT: 'hsl(var(--sage))',
+					foreground: 'hsl(var(--sage-foreground))'
+				},
+				butter: {
+					DEFAULT: 'hsl(var(--butter))',
+					foreground: 'hsl(var(--butter-foreground))'
+				},
+				blush: {
+					DEFAULT: 'hsl(var(--blush))',
+					foreground: 'hsl(var(--blush-foreground))'
+				},
+				'ink-soft': 'hsl(var(--ink-soft))',
 				border: 'hsl(var(--border))',
 				input: 'hsl(var(--input))',
 				ring: 'hsl(var(--ring))',

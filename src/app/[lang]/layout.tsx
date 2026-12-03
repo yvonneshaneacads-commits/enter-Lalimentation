@@ -7,6 +7,7 @@ import { GoogleAnalyticsHead } from "@/components/measurement/google-analytics-h
 import { EnterAnalytics } from "@/enter/analytics";
 import { EnterPreviewInstrumentation } from "@/enter/preview-instrumentation";
 import { getLanguageDirection, prefixedLngs } from "@/i18n/util";
+import { fontVariables } from "@/lib/fonts";
 import { resolveContext } from "@/seo/config";
 import { defaultPageRobots } from "@/seo/site-indexable";
 
@@ -17,13 +18,14 @@ export function generateStaticParams() {
 
 export const dynamicParams = false;
 
-// Indexable by default: a page that skips buildPageMetadata is still published
-// as `index` while the site itself is indexable. Site-wide restrictions
-// (environment, origin, seo.config.json indexing, render policy) stay
-// authoritative, and buildPageMetadata replaces `robots` for every page
-// registered in src/seo/routes.ts so its canonical and hreflang always ship.
 export const metadata: Metadata = {
-  icons: { icon: "/favicon.ico" },
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/favicon.svg", type: "image/svg+xml" },
+    ],
+    apple: "/apple-touch-icon.png",
+  },
   robots: defaultPageRobots(resolveContext()),
 };
 
@@ -41,7 +43,7 @@ export default async function LangLayout({ children, params }: LangLayoutProps) 
         <EnterPreviewInstrumentation lang={lang} />
         <GoogleAnalyticsHead />
       </head>
-      <body className="flex min-h-screen flex-col">
+      <body className={`flex min-h-screen flex-col ${fontVariables}`}>
         <SiteLayout lang={lang}>{children}</SiteLayout>
         <EnterAnalytics />
         <GoogleAnalytics lang={lang} />
