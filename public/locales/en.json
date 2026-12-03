@@ -369,5 +369,9 @@
   "seo.signin.description": "Sign in or create your account to open the shared family cookbook, fridge and meal plan.",
   "seo.kitchen.title": "Your kitchen",
   "seo.kitchen.description": "Manage the shared kitchen: invite another cook with a code and see who is at the table.",
-  "journal.importLink": "Make it a recipe"
+  "journal.importLink": "Make it a recipe",
+  "landing.features.eyebrow": "the rooms",
+  "landing.import.badge": "one link, one recipe",
+  "landing.shared.eyebrow": "for the two of us",
+  "auth.kitchenDoor": "The kitchen door"
 }

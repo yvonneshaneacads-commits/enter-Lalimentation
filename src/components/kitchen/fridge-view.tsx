@@ -15,10 +15,25 @@ import { daysUntil, expiringSoon, formatAmount, formatShortDate, rankByFridge } 
 import type { FridgeCategory } from "@/lib/kitchen/types";
 import { cn } from "@/lib/utils";
 
-const categoryMeta: Array<{ key: FridgeCategory; Icon: typeof Leaf }> = [
-  { key: "fridge", Icon: Leaf },
-  { key: "freezer", Icon: Snowflake },
-  { key: "pantry", Icon: Package },
+const categoryMeta: Array<{ key: FridgeCategory; Icon: typeof Leaf; card: string; badge: string }> = [
+  {
+    key: "fridge",
+    Icon: Leaf,
+    card: "bg-secondary/45 border-secondary-foreground/10",
+    badge: "bg-secondary text-secondary-foreground",
+  },
+  {
+    key: "freezer",
+    Icon: Snowflake,
+    card: "bg-butter/35 border-butter-foreground/10",
+    badge: "bg-butter text-butter-foreground",
+  },
+  {
+    key: "pantry",
+    Icon: Package,
+    card: "bg-blush/35 border-blush-foreground/10",
+    badge: "bg-blush text-blush-foreground",
+  },
 ];
 
 const UNIT_CHOICES = ["", "g", "kg", "ml", "l", "cloves", "sprigs", "head", "bottle"];
@@ -178,13 +193,13 @@ export function FridgeView({ lang }: { lang: string }) {
       ) : null}
 
       <div className="grid gap-5 md:grid-cols-3">
-        {categoryMeta.map(({ key, Icon }) => {
+        {categoryMeta.map(({ key, Icon, card, badge }) => {
           const items = kitchen.fridge.filter((item) => item.category === key);
           return (
-            <section key={key} aria-labelledby={`category-${key}`} className="paper-card p-4 md:p-5">
+            <section key={key} aria-labelledby={`category-${key}`} className={`rounded-[1.85rem] border p-4 shadow-paper md:p-5 ${card}`}>
               <div className="flex items-center justify-between gap-2">
                 <h2 id={`category-${key}`} className="flex items-center gap-2 font-display text-lg">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-sage/70 text-sage-foreground">
+                  <span className={`flex h-8 w-8 items-center justify-center rounded-full ${badge}`}>
                     <Icon className="h-4 w-4" aria-hidden="true" />
                   </span>
                   {t(`fridge.category.${key}`)}

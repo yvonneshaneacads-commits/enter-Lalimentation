@@ -369,5 +369,9 @@
   "seo.signin.description": "Connectez-vous ou créez votre compte pour ouvrir le livre de recettes, le frigo et le plan de la semaine.",
   "seo.kitchen.title": "Votre cuisine",
   "seo.kitchen.description": "Gérez la cuisine partagée : invitez un autre cuisinier avec un code et voyez qui est à la table.",
-  "journal.importLink": "En faire une recette"
+  "journal.importLink": "En faire une recette",
+  "landing.features.eyebrow": "les pièces",
+  "landing.import.badge": "un lien, une recette",
+  "landing.shared.eyebrow": "pour nous deux",
+  "auth.kitchenDoor": "La porte de la cuisine"
 }

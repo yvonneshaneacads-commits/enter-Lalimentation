@@ -28,7 +28,7 @@ project-root/
   │   ├── enter/             # Enter platform components (analytics, preview instrumentation) — do not edit
   │   ├── hooks/             # Custom React hooks (client-only)
   │   ├── i18n/              # util.ts (manifest helpers), server.ts (getT), provider.tsx (client provider)
-  │   ├── assets/fonts/      # Licensed WOFF2 fonts: lalimentation/ (Fraunces + Nunito) with OFL licences
+  │   ├── assets/fonts/      # Licensed WOFF2 fonts: lalimentation/ (Baloo 2, Caveat, Nunito) with OFL licences
   │   ├── lib/               # cloud/ (Supabase data + session), kitchen/ (types, helpers), fonts.ts, media.ts
   │   ├── seo/               # Route registry, metadata, structured data, config, bounded public-sitemap helper
   │   ├── integrations/      # Generated Supabase client and types — do not edit
@@ -62,7 +62,7 @@ These rules apply to static deployment, including the default with no policy. St
 - **Not available:** Server Actions (`"use server"`), `cookies()`, `headers()`, `draftMode()`, middleware/`proxy.ts`, API route handlers (other than the generated `sitemap.ts` / `robots.ts`), ISR/timed revalidation (`revalidate = false` remains a static-compatible metadata setting), `dynamicParams = true`, rewrites/redirects/headers in `next.config.ts`. Backend features use Enter Cloud (Supabase) from client components.
 - **Dynamic routes** (`[slug]`) must list every public value: `entries()` in `src/seo/routes.ts`, `generateStaticParams` and `export const dynamicParams = false` in the page.
 - **Client components:** add `"use client"` to any component using state, effects, event handlers, refs, browser APIs (`window`, `document`, `localStorage`), TanStack Query, Supabase, or interactive shadcn/Radix parts. Keep `"use client"` at the leaves; pages and layouts stay server components.
-- **Fonts:** use `next/font/local` and committed, licensed WOFF2 assets. `src/lib/fonts.ts` exposes Fraunces (display) and Nunito (body) from `src/assets/fonts/lalimentation/` with `--font-display` / `--font-sans`; reuse the licences and variable names when extending the design. Preserve the chosen family, weights and CSS-variable names when repairing a site. Obtain additional licensed families/subsets during authoring, never during a build. Avoid `next/font/google`: Next 16.4 intermittently fails to parse Google's extensionless, multi-query font URLs in both compilers. Do not switch the bundler or remove the chosen typography as a workaround.
+- **Fonts:** use `next/font/local` and committed, licensed WOFF2 assets. `src/lib/fonts.ts` exposes Baloo 2 (display), Caveat (hand-written accents) and Nunito (body) from `src/assets/fonts/lalimentation/` with `--font-display`, `--font-hand` / `--font-sans`; reuse the licences and variable names when extending the design. Preserve the chosen family, weights and CSS-variable names when repairing a site. Obtain additional licensed families/subsets during authoring, never during a build. Avoid `next/font/google`: Next 16.4 intermittently fails to parse Google's extensionless, multi-query font URLs in both compilers. Do not switch the bundler or remove the chosen typography as a workaround.
 - **Browser APIs** only inside `useEffect` or event handlers — the HTML is rendered in Node at build time.
 - **Environment variables:** do not use `process.env.*` / `import.meta.env.*` for app configuration; they are not available at runtime.
 

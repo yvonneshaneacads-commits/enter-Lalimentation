@@ -17,14 +17,14 @@ export function RecipeCard({ lang, recipe }: { lang: string; recipe: Recipe }) {
   return (
     <Link
       href={href}
-      className="group paper-card flex h-full flex-col overflow-hidden transition-all hover:-translate-y-0.5 hover:shadow-lift focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="group paper-card flex h-full flex-col overflow-hidden transition-all hover:-translate-y-1 hover:shadow-lift focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <div className="relative aspect-[4/3] overflow-hidden">
         <RecipeCover
           recipe={recipe}
           imageClassName="transition-transform duration-500 will-change-transform group-hover:scale-[1.04]"
         />
-        <span className="absolute left-3 top-3 rounded-full bg-card/90 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-ink-soft backdrop-blur-sm">
+        <span className="absolute left-3 top-3 rounded-full border border-primary/15 bg-card/95 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-primary backdrop-blur-sm">
           {t(`tag.${recipe.tags[0]}`)}
         </span>
       </div>

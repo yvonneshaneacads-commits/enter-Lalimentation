@@ -79,9 +79,9 @@ export function HouseholdScreen() {
         <section className="paper-card p-5 md:p-6">
           <h2 className="font-display text-xl">{t("kitchen.inviteTitle")}</h2>
           <p className="mt-1.5 text-[13px] leading-relaxed text-muted-foreground">{t("kitchen.inviteBody")}</p>
-          <div className="mt-4 rounded-2xl border border-dashed border-primary/40 bg-primary/[0.04] px-4 py-5 text-center">
-            <p className="font-mono text-[2rem] font-bold tracking-[0.22em] text-primary">{code}</p>
-            <p className="mt-1 text-[11px] text-muted-foreground">{t("kitchen.codeLabel")}</p>
+          <div className="mt-4 rounded-[1.5rem] border border-secondary-foreground/15 bg-secondary px-4 py-5 text-center">
+            <p className="font-hand text-[1.4rem] leading-none text-primary">{t("kitchen.codeLabel")}</p>
+            <p className="mt-1 font-mono text-[2.1rem] font-bold tracking-[0.2em] text-secondary-foreground">{code}</p>
           </div>
           <div className="mt-3 flex flex-wrap gap-2">
             <Button type="button" onClick={() => void copy()} variant="outline" className="rounded-full bg-card">

@@ -4,53 +4,54 @@
 
 @layer base {
   :root {
-    /* Warm paper, cocoa ink, terracotta and sage */
-    --background: 38 50% 97%;
-    --foreground: 22 30% 17%;
+    /* Cream paper, cocoa ink, tomato red and powder blue */
+    --background: 40 60% 96%;
+    --foreground: 20 22% 18%;
 
-    --card: 40 60% 99%;
-    --card-foreground: 22 30% 17%;
+    --card: 42 70% 99%;
+    --card-foreground: 20 22% 18%;
 
-    --popover: 40 60% 99%;
-    --popover-foreground: 22 30% 17%;
+    --popover: 42 70% 99%;
+    --popover-foreground: 20 22% 18%;
 
-    --primary: 12 48% 48%;
-    --primary-foreground: 40 70% 98%;
+    --primary: 6 62% 48%;
+    --primary-foreground: 40 100% 98%;
 
-    --secondary: 34 44% 91%;
-    --secondary-foreground: 22 32% 22%;
+    --secondary: 201 58% 91%;
+    --secondary-foreground: 203 42% 27%;
 
-    --muted: 36 33% 93%;
-    --muted-foreground: 24 14% 40%;
+    --muted: 39 38% 92%;
+    --muted-foreground: 24 12% 40%;
 
-    --accent: 145 20% 88%;
-    --accent-foreground: 152 24% 22%;
+    --accent: 201 60% 86%;
+    --accent-foreground: 203 45% 25%;
 
-    --destructive: 0 55% 46%;
-    --destructive-foreground: 40 70% 98%;
+    --destructive: 6 62% 46%;
+    --destructive-foreground: 40 100% 98%;
 
-    --border: 32 26% 86%;
-    --input: 32 26% 84%;
-    --ring: 12 48% 48%;
+    --border: 33 32% 82%;
+    --input: 33 28% 77%;
+    --ring: 6 62% 55%;
 
-    --radius: 1rem;
+    --radius: 1.25rem;
 
-    --sage: 145 20% 86%;
-    --sage-foreground: 152 24% 22%;
-    --butter: 42 62% 87%;
-    --butter-foreground: 34 42% 26%;
-    --blush: 9 54% 91%;
-    --blush-foreground: 8 42% 32%;
-    --ink-soft: 22 18% 34%;
+    /* The three sticky-note tones used across the kitchen */
+    --sage: 201 58% 86%;
+    --sage-foreground: 203 45% 26%;
+    --butter: 43 78% 85%;
+    --butter-foreground: 33 45% 25%;
+    --blush: 8 68% 91%;
+    --blush-foreground: 8 45% 30%;
+    --ink-soft: 20 14% 32%;
 
-    --sidebar-background: 38 50% 97%;
-    --sidebar-foreground: 22 30% 17%;
-    --sidebar-primary: 12 48% 48%;
-    --sidebar-primary-foreground: 40 70% 98%;
-    --sidebar-accent: 34 44% 91%;
-    --sidebar-accent-foreground: 22 32% 22%;
-    --sidebar-border: 32 26% 86%;
-    --sidebar-ring: 12 48% 48%;
+    --sidebar-background: 40 60% 96%;
+    --sidebar-foreground: 20 22% 18%;
+    --sidebar-primary: 6 62% 48%;
+    --sidebar-primary-foreground: 40 100% 98%;
+    --sidebar-accent: 201 58% 91%;
+    --sidebar-accent-foreground: 203 42% 27%;
+    --sidebar-border: 33 32% 82%;
+    --sidebar-ring: 6 62% 48%;
   }
 }
 
@@ -66,45 +67,77 @@
   body {
     @apply bg-background text-foreground antialiased;
     font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+    background-color: hsl(var(--background));
     background-image:
-      radial-gradient(1200px 500px at 12% -10%, hsl(var(--blush) / 0.55), transparent 70%),
-      radial-gradient(900px 420px at 92% 0%, hsl(var(--butter) / 0.5), transparent 70%);
-    background-repeat: no-repeat;
+      radial-gradient(circle at 1px 1px, rgba(120, 92, 66, 0.09) 1px, transparent 0),
+      radial-gradient(900px 420px at 88% -8%, hsl(var(--secondary) / 0.75), transparent 68%),
+      radial-gradient(760px 380px at 4% 0%, hsl(var(--blush) / 0.55), transparent 70%);
+    background-size: 22px 22px, auto, auto;
+    background-repeat: repeat, no-repeat, no-repeat;
   }
 
   h1,
   h2,
   h3,
   .font-display {
-    font-family: var(--font-display), ui-serif, Georgia, serif;
+    font-family: var(--font-display), ui-sans-serif, system-ui, sans-serif;
     font-weight: 600;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.005em;
+  }
+
+  h1 {
+    font-weight: 700;
   }
 
   ::selection {
-    background: hsl(var(--primary) / 0.2);
+    background: hsl(var(--secondary));
   }
 }
 
 @layer components {
+  .font-hand {
+    font-family: var(--font-hand), ui-rounded, cursive;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+  }
+
   .paper-card {
-    @apply rounded-[1.25rem] border border-border/80 bg-card shadow-paper;
+    @apply rounded-[1.85rem] border border-border/70 bg-card shadow-paper;
   }
 
   .paper-dashed {
-    @apply rounded-[1.25rem] border border-dashed border-primary/35 bg-primary/[0.04];
+    @apply rounded-[1.85rem] border-2 border-dashed border-secondary-foreground/25 bg-secondary/25;
   }
 
   .kitchen-section {
-    @apply rounded-[1.5rem] border border-border/70 bg-card/70 p-5 md:p-7;
+    @apply rounded-[2rem] border border-border/70 bg-card/80 p-5 md:p-7;
   }
 
   .small-caps {
-    @apply text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground;
+    @apply text-[11px] font-bold uppercase tracking-[0.18em] text-muted-foreground;
+  }
+
+  .script-label {
+    font-family: var(--font-hand), ui-rounded, cursive;
+    font-weight: 600;
+    color: hsl(var(--primary));
+    letter-spacing: 0.01em;
+  }
+
+  .sticker {
+    @apply rounded-[1.4rem] border border-border/60 bg-card shadow-paper;
+  }
+
+  .blob-blue {
+    @apply rounded-[2rem] bg-secondary text-secondary-foreground;
+  }
+
+  .blob-red {
+    @apply rounded-[2rem] bg-primary text-primary-foreground;
   }
 
   .hand-underline {
-    background-image: linear-gradient(transparent 68%, hsl(var(--butter)) 68%, hsl(var(--butter)) 92%, transparent 92%);
+    background-image: linear-gradient(transparent 66%, hsl(var(--secondary)) 66%, hsl(var(--secondary)) 92%, transparent 92%);
   }
 }
 

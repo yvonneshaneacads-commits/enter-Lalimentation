@@ -12,10 +12,10 @@ export type CoverVariant = "bowl" | "tart" | "bake" | "soup" | "jar" | "bread";
 export type CoverAccent = "terracotta" | "sage" | "butter" | "blush";
 
 const palettes: Record<CoverAccent, Palette> = {
-  terracotta: { bg: "#F6E1D3", line: "#A9503A", fill: "#C4644B", soft: "#E7B4A2", cream: "#FDF4EA" },
-  sage: { bg: "#E6EDDF", line: "#5C7153", fill: "#8CA07C", soft: "#C4D4B6", cream: "#F8FAF4" },
-  butter: { bg: "#F7EDD0", line: "#A8843A", fill: "#DCB96A", soft: "#EEDAC5", cream: "#FEFAF0" },
-  blush: { bg: "#F8E4E0", line: "#A65B55", fill: "#D98A80", soft: "#EFBDB5", cream: "#FEF6F4" },
+  terracotta: { bg: "#F8E3DA", line: "#B23E2C", fill: "#CE4A34", soft: "#EEB1A6", cream: "#FFF8EA" },
+  sage: { bg: "#E4EFF8", line: "#4F7C95", fill: "#A9CFE7", soft: "#CDE5F3", cream: "#FBF8F0" },
+  butter: { bg: "#FBF0D3", line: "#B08A3E", fill: "#F2D28C", soft: "#F3E3BC", cream: "#FFFBF0" },
+  blush: { bg: "#FBE7E3", line: "#B25A52", fill: "#E89084", soft: "#F1C4BC", cream: "#FFF8F4" },
 };
 
 function Steam({ line }: { line: string }) {

@@ -83,7 +83,7 @@ function KitchenBar({ lang, data, displayName }: { lang: string; data: KitchenDa
   if (!household) return null;
 
   return (
-    <div className="mb-1 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border/70 bg-card/70 px-3 py-2 text-[12px] text-muted-foreground">
+    <div className="mb-1 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border/70 bg-card px-3 py-2 text-[12px] text-muted-foreground shadow-sticker">
       <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
         <Users className="h-3.5 w-3.5 text-sage-foreground" aria-hidden="true" />
         <span className="font-semibold text-foreground">{household.name}</span>
@@ -92,7 +92,7 @@ function KitchenBar({ lang, data, displayName }: { lang: string; data: KitchenDa
       </span>
       <Link
         href={languagePath(lang, "/kitchen")}
-        className="rounded-full px-2 py-0.5 font-semibold text-primary transition-colors hover:bg-primary/10"
+        className="rounded-full bg-secondary px-2.5 py-0.5 font-bold text-secondary-foreground transition-colors hover:bg-accent"
       >
         {t("kitchen.inviteShort", { code: household.inviteCode })}
       </Link>

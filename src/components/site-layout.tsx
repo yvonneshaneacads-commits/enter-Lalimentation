@@ -11,7 +11,7 @@ export async function SiteLayout({ lang, children }: { lang: string; children: R
     <I18nProvider lang={lang} dictionary={dictionary}>
       <Providers>
         <SiteHeader lang={lang} />
-        <main id="main" className="flex flex-1 flex-col">
+        <main id="main" className="flex flex-1 flex-col pb-24 md:pb-0">
           {children}
         </main>
         <SiteFooter lang={lang} />

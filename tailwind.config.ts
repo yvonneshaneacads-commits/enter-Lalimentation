@@ -21,11 +21,13 @@ export default {
 		extend: {
 			fontFamily: {
 				sans: ['var(--font-sans)', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-				display: ['var(--font-display)', 'ui-serif', 'Georgia', 'serif'],
+				display: ['var(--font-display)', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+				hand: ['var(--font-hand)', 'ui-rounded', 'cursive'],
 			},
 			boxShadow: {
-				paper: '0 1px 2px rgba(59, 42, 33, 0.05), 0 18px 40px -28px rgba(59, 42, 33, 0.45)',
-				lift: '0 2px 4px rgba(59, 42, 33, 0.06), 0 26px 50px -24px rgba(59, 42, 33, 0.4)',
+				paper: '0 2px 0 rgba(255, 255, 255, 0.85) inset, 0 18px 34px -26px rgba(93, 62, 44, 0.5)',
+				lift: '0 2px 0 rgba(255, 255, 255, 0.9) inset, 0 26px 48px -24px rgba(93, 62, 44, 0.45)',
+				sticker: '0 3px 0 rgba(93, 62, 44, 0.08), 0 10px 22px -16px rgba(93, 62, 44, 0.5)',
 			},
 			colors: {
 				sage: {

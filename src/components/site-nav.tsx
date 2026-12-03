@@ -20,7 +20,7 @@ type SiteNavProps = {
   lang: string;
   labels: SiteNavLabels;
   className?: string;
-  variant?: "desktop" | "mobile";
+  variant?: "desktop" | "mobile" | "tabs";
 };
 
 const items = [
@@ -43,7 +43,9 @@ export function SiteNav({ lang, labels, className, variant = "desktop" }: SiteNa
       <ul
         className={cn(
           "flex items-center",
-          variant === "desktop" ? "gap-1" : "gap-1 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+          variant === "desktop" && "gap-1",
+          variant === "mobile" && "gap-1 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+          variant === "tabs" && "items-stretch gap-0.5",
         )}
       >
         {items.map(({ href, key, Icon }) => {
@@ -53,19 +55,22 @@ export function SiteNav({ lang, labels, className, variant = "desktop" }: SiteNa
             current.startsWith(`${target}/`) ||
             (key === "recipes" && current === recipePath);
           return (
-            <li key={href}>
+            <li key={href} className={variant === "tabs" ? "flex-1" : undefined}>
               <Link
                 href={target}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex items-center gap-2 whitespace-nowrap rounded-full px-3 py-2 text-sm transition-colors",
+                  "whitespace-nowrap transition-colors",
+                  variant === "tabs"
+                    ? "flex h-full flex-col items-center justify-center gap-0.5 rounded-[1.15rem] px-1 py-2 text-[10px] font-bold leading-tight"
+                    : "flex items-center gap-2 rounded-full px-3 py-2 text-sm font-semibold",
                   active
-                    ? "bg-secondary text-secondary-foreground shadow-[inset_0_0_0_1px_hsl(var(--border))]"
-                    : "text-muted-foreground hover:bg-secondary/60 hover:text-foreground",
+                    ? "bg-secondary text-secondary-foreground shadow-[inset_0_0_0_1.5px_hsl(var(--secondary-foreground)/0.14)]"
+                    : "text-muted-foreground hover:bg-secondary/50 hover:text-foreground",
                   variant === "mobile" && "px-3 py-1.5 text-[13px]",
                 )}
               >
-                <Icon className="h-4 w-4" aria-hidden="true" />
+                <Icon className={variant === "tabs" ? "h-[18px] w-[18px]" : "h-4 w-4"} aria-hidden="true" />
                 {labels[key]}
               </Link>
             </li>
