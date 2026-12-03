@@ -56,7 +56,7 @@ export function SignInScreen({ lang }: { lang: string }) {
           password,
           options: {
             data: { display_name: name.trim() },
-            emailRedirectTo: `${window.location.origin}/`,
+            emailRedirectTo: `${window.location.origin}${process.env.NEXT_PUBLIC_BASE_PATH || ""}/`,
           },
         });
         if (signUpError) {

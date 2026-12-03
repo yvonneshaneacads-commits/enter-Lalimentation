@@ -11,6 +11,8 @@ import { cn } from "@/lib/utils";
 
 type LanguageSwitcherProps = {
   className?: string;
+  /** Sub-path prefix when the site is served from a project GitHub Pages URL. */
+  basePath?: string;
 };
 
 /**
@@ -20,9 +22,12 @@ type LanguageSwitcherProps = {
  * choice in the i18next cookie. Each language is its own static document, so
  * links stay plain <a> (full navigation) rather than client-side <Link>.
  */
-export const LanguageSwitcher = ({ className }: LanguageSwitcherProps) => {
+export const LanguageSwitcher = ({ className, basePath = "" }: LanguageSwitcherProps) => {
   const { t, i18n } = useTranslation();
-  const pathname = usePathname() ?? "/";
+  const rawPathname = usePathname() ?? "/";
+  const pathname = basePath && rawPathname.startsWith(basePath)
+    ? rawPathname.slice(basePath.length) || "/"
+    : rawPathname;
   const currentLanguage = normalizeLanguage(i18n.language) ?? fallbackLng;
   const links = buildLanguageLinks(pathname, currentLanguage, languageOptions, localeRouting);
   const current = links.find((link) => link.current);
@@ -68,7 +73,7 @@ export const LanguageSwitcher = ({ className }: LanguageSwitcherProps) => {
         {links.map((link) => (
           <li key={link.code}>
             <a
-              href={link.href}
+              href={`${basePath}${link.href}`}
               hrefLang={link.code}
               lang={link.code}
               aria-current={link.current ? "true" : undefined}

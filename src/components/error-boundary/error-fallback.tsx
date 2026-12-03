@@ -12,6 +12,9 @@ type ErrorFallbackProps = {
 
 /** Full-page fallback shown when a render error escapes a page or the app shell. */
 export const ErrorFallback = ({ error, reset }: ErrorFallbackProps) => {
+  // The fallback can replace the root layout, so it cannot rely on the router;
+  // prefix a plain document link with the build's base path when one is used.
+  const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
   useEffect(() => {
     reportCaughtError(error);
   }, [error]);
@@ -52,7 +55,7 @@ export const ErrorFallback = ({ error, reset }: ErrorFallbackProps) => {
           <Button variant="outline" asChild>
             {/* Global-error also replaces the root layout; recover without a working client router. */}
             {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- A full document navigation restores failed root providers. */}
-            <a href="/">Back to home</a>
+            <a href={`${basePath}/`}>Back to home</a>
           </Button>
         </div>
       </div>

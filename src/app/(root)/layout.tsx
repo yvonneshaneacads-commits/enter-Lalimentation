@@ -12,13 +12,15 @@ import { resolveContext } from "@/seo/config";
 import { renderPolicyAllowsSeo } from "../../../enter/lib/render-policy-values.mjs";
 import { defaultPageRobots } from "@/seo/site-indexable";
 
+const assetBase = process.env.NEXT_PUBLIC_BASE_PATH || "";
+
 export const metadata: Metadata = {
   icons: {
     icon: [
-      { url: "/favicon.ico", sizes: "any" },
-      { url: "/favicon.svg", type: "image/svg+xml" },
+      { url: `${assetBase}/favicon.ico`, sizes: "any" },
+      { url: `${assetBase}/favicon.svg`, type: "image/svg+xml" },
     ],
-    apple: "/apple-touch-icon.png",
+    apple: `${assetBase}/apple-touch-icon.png`,
   },
   robots: defaultPageRobots(resolveContext()),
 };

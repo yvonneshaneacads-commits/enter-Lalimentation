@@ -14,6 +14,7 @@ type SiteHeaderProps = {
 export async function SiteHeader({ lang }: SiteHeaderProps) {
   const t = await getT(lang);
   const home = languagePath(lang, "/");
+  const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
   const labels = {
     recipes: t("nav.recipes"),
     fridge: t("nav.fridge"),
@@ -72,7 +73,7 @@ export async function SiteHeader({ lang }: SiteHeaderProps) {
               {t("nav.signin")}
             </Link>
             {supportedLngs.length > 1 ? (
-              <LanguageSwitcher className="[&>summary]:min-w-0 [&>summary]:rounded-full [&>summary]:border-border [&>summary]:bg-card/70 [&>summary]:px-3 [&>summary]:py-1.5" />
+              <LanguageSwitcher basePath={basePath} className="[&>summary]:min-w-0 [&>summary]:rounded-full [&>summary]:border-border [&>summary]:bg-card/70 [&>summary]:px-3 [&>summary]:py-1.5" />
             ) : null}
           </div>
         </div>
