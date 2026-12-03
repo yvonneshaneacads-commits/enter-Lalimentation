@@ -18,6 +18,7 @@ export async function SiteHeader({ lang }: SiteHeaderProps) {
     fridge: t("nav.fridge"),
     plan: t("nav.plan"),
     journal: t("nav.journal"),
+    kitchen: t("nav.kitchen"),
     label: t("nav.label"),
   };
 
@@ -42,7 +43,10 @@ export async function SiteHeader({ lang }: SiteHeaderProps) {
           <SiteNav lang={lang} labels={labels} className="hidden md:block" />
 
           <div className="flex items-center gap-2">
-            <span className="hidden items-center gap-2 rounded-full border border-sage bg-sage/60 py-1.5 pl-1.5 pr-3 text-xs font-semibold text-sage-foreground lg:inline-flex">
+            <Link
+              href={languagePath(lang, "/kitchen")}
+              className="hidden items-center gap-2 rounded-full border border-sage bg-sage/60 py-1.5 pl-1.5 pr-3 text-xs font-semibold text-sage-foreground transition-colors hover:bg-sage lg:inline-flex"
+            >
               <span className="flex -space-x-1.5" aria-hidden="true">
                 <span className="flex h-5 w-5 items-center justify-center rounded-full bg-card text-[10px] font-bold text-primary ring-1 ring-background">
                   M
@@ -52,7 +56,13 @@ export async function SiteHeader({ lang }: SiteHeaderProps) {
                 </span>
               </span>
               {t("kitchen.label")}
-            </span>
+            </Link>
+            <Link
+              href={languagePath(lang, "/signin")}
+              className="hidden rounded-full px-3 py-1.5 text-[13px] font-semibold text-foreground transition-colors hover:bg-secondary sm:inline-block"
+            >
+              {t("nav.signin")}
+            </Link>
             {supportedLngs.length > 1 ? (
               <LanguageSwitcher className="[&>summary]:min-w-0 [&>summary]:rounded-full [&>summary]:border-border [&>summary]:bg-card/70 [&>summary]:px-3 [&>summary]:py-1.5" />
             ) : null}

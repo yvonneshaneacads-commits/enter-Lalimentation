@@ -1,10 +1,10 @@
 "use client";
 
-import { Clock, Plus, Users } from "lucide-react";
+import { Clock, Users } from "lucide-react";
 import Link from "next/link";
 import { useTranslation } from "react-i18next";
 
-import { FoodArt } from "@/components/kitchen/food-art";
+import { RecipeCover } from "@/components/kitchen/recipe-cover";
 import { languagePath } from "@/i18n/util";
 import { formatShortDate } from "@/lib/kitchen/helpers";
 import type { Recipe } from "@/lib/kitchen/types";
@@ -20,16 +20,12 @@ export function RecipeCard({ lang, recipe }: { lang: string; recipe: Recipe }) {
       className="group paper-card flex h-full flex-col overflow-hidden transition-all hover:-translate-y-0.5 hover:shadow-lift focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <div className="relative aspect-[4/3] overflow-hidden">
-        <FoodArt
-          variant={recipe.cover}
-          accent={recipe.accent}
-          className="transition-transform duration-500 will-change-transform group-hover:scale-[1.04]"
+        <RecipeCover
+          recipe={recipe}
+          imageClassName="transition-transform duration-500 will-change-transform group-hover:scale-[1.04]"
         />
         <span className="absolute left-3 top-3 rounded-full bg-card/90 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-ink-soft backdrop-blur-sm">
           {t(`tag.${recipe.tags[0]}`)}
-        </span>
-        <span className="absolute right-3 top-3 rounded-full bg-card/85 px-2 py-1 text-[11px] font-semibold text-muted-foreground backdrop-blur-sm">
-          {t("recipe.sample")}
         </span>
       </div>
       <div className="flex flex-1 flex-col p-4">
@@ -56,9 +52,7 @@ export function RecipeCard({ lang, recipe }: { lang: string; recipe: Recipe }) {
             <span className="hidden text-right sm:block">
               {t("recipes.card.cooked", { date: formatShortDate(lang, recipe.lastCooked) })}
             </span>
-          ) : (
-            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-          )}
+          ) : null}
         </div>
       </div>
     </Link>

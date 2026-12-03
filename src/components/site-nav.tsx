@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, CalendarDays, NotebookPen, Refrigerator } from "lucide-react";
+import { BookOpen, CalendarDays, NotebookPen, Refrigerator, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -12,6 +12,7 @@ export type SiteNavLabels = {
   fridge: string;
   plan: string;
   journal: string;
+  kitchen: string;
   label: string;
 };
 
@@ -27,10 +28,15 @@ const items = [
   { href: "/fridge", key: "fridge", Icon: Refrigerator },
   { href: "/plan", key: "plan", Icon: CalendarDays },
   { href: "/journal", key: "journal", Icon: NotebookPen },
+  { href: "/kitchen", key: "kitchen", Icon: Users },
 ] as const;
+
+const normalizePath = (value: string) => value.replace(/\/+$/, "") || "/";
 
 export function SiteNav({ lang, labels, className, variant = "desktop" }: SiteNavProps) {
   const pathname = usePathname() ?? "/";
+  const current = normalizePath(pathname);
+  const recipePath = normalizePath(languagePath(lang, "/recipe"));
 
   return (
     <nav aria-label={labels.label} className={className}>
@@ -41,8 +47,11 @@ export function SiteNav({ lang, labels, className, variant = "desktop" }: SiteNa
         )}
       >
         {items.map(({ href, key, Icon }) => {
-          const target = languagePath(lang, href);
-          const active = pathname === target || pathname.startsWith(`${target}/`);
+          const target = normalizePath(languagePath(lang, href));
+          const active =
+            current === target ||
+            current.startsWith(`${target}/`) ||
+            (key === "recipes" && current === recipePath);
           return (
             <li key={href}>
               <Link

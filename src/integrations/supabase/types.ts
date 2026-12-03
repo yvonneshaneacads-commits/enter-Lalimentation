@@ -3574,6 +3574,7 @@ export type Database = {
         Returns: string
       }
       new_invite_code: { Args: never; Returns: string }
+      regenerate_invite_code: { Args: { target: string }; Returns: string }
     }
     Enums: {
       [_ in never]: never

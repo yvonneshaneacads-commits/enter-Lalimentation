@@ -1,0 +1,30 @@
+create or replace function public.regenerate_invite_code(target uuid)
+returns text
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  fresh text;
+  attempts int := 0;
+begin
+  if not public.is_kitchen_member(target) then
+    raise exception 'not_a_member';
+  end if;
+  loop
+    attempts := attempts + 1;
+    fresh := public.new_invite_code();
+    begin
+      update public.households set invite_code = fresh where id = target;
+      return fresh;
+    exception when unique_violation then
+      if attempts >= 5 then
+        raise exception 'could_not_generate_code';
+      end if;
+    end;
+  end loop;
+end;
+$$;
+
+revoke all on function public.regenerate_invite_code(uuid) from public, anon;
+grant execute on function public.regenerate_invite_code(uuid) to authenticated;

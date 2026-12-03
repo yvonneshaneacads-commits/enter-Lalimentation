@@ -1,23 +1,18 @@
 "use client";
 
-import { ArrowUpRight, Info, Leaf, Plus, Snowflake, Package } from "lucide-react";
+import { ArrowUpRight, Leaf, Loader2, Package, Plus, Snowflake, Trash2 } from "lucide-react";
 import Link from "next/link";
-import type { TFunction } from "i18next";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { toast } from "sonner";
 
-import { FoodArt } from "@/components/kitchen/food-art";
+import { useKitchen } from "@/components/kitchen/kitchen-provider";
+import { RecipeCover } from "@/components/kitchen/recipe-cover";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { languagePath } from "@/i18n/util";
-import {
-  daysUntil,
-  expiringSoon,
-  formatAmount,
-  formatShortDate,
-  rankByFridge,
-} from "@/lib/kitchen/helpers";
-import type { FridgeCategory, FridgeItem, Recipe } from "@/lib/kitchen/types";
+import { daysUntil, expiringSoon, formatAmount, formatShortDate, rankByFridge } from "@/lib/kitchen/helpers";
+import type { FridgeCategory } from "@/lib/kitchen/types";
 import { cn } from "@/lib/utils";
 
 const categoryMeta: Array<{ key: FridgeCategory; Icon: typeof Leaf }> = [
@@ -26,7 +21,9 @@ const categoryMeta: Array<{ key: FridgeCategory; Icon: typeof Leaf }> = [
   { key: "pantry", Icon: Package },
 ];
 
-function expiryLabel(t: TFunction, item: FridgeItem, lang: string) {
+const UNIT_CHOICES = ["", "g", "kg", "ml", "l", "cloves", "sprigs", "head", "bottle"];
+
+function expiryFor(item: { expiresOn?: string }, t: (key: string, options?: Record<string, unknown>) => string, lang: string) {
   if (!item.expiresOn) return null;
   const days = daysUntil(item.expiresOn);
   if (days < 0) return t("fridge.useBy", { date: formatShortDate(lang, item.expiresOn) });
@@ -35,26 +32,50 @@ function expiryLabel(t: TFunction, item: FridgeItem, lang: string) {
   return t("fridge.expiresIn", { count: days });
 }
 
-function amountLabel(t: TFunction, item: FridgeItem) {
-  if (item.amount === undefined) return null;
-  return `${formatAmount(item.amount)}${item.unit ? ` ${t(`unit.${item.unit}`)}` : ""}`;
-}
-
-export function FridgeView({
-  lang,
-  recipes,
-  fridge,
-}: {
-  lang: string;
-  recipes: Recipe[];
-  fridge: FridgeItem[];
-}) {
+export function FridgeView({ lang }: { lang: string }) {
   const { t } = useTranslation();
+  const kitchen = useKitchen();
   const [name, setName] = useState("");
+  const [amount, setAmount] = useState("");
+  const [unit, setUnit] = useState("");
+  const [expiresOn, setExpiresOn] = useState("");
   const [category, setCategory] = useState<FridgeCategory>("fridge");
-  const [attempted, setAttempted] = useState(false);
-  const soon = expiringSoon(fridge);
-  const matches = rankByFridge(recipes, fridge).slice(0, 3);
+  const [busy, setBusy] = useState(false);
+  const soon = expiringSoon(kitchen.fridge);
+  const matches = rankByFridge(kitchen.recipes, kitchen.fridge).slice(0, 3);
+
+  const submit = async () => {
+    if (!name.trim()) return;
+    setBusy(true);
+    try {
+      const parsedAmount = Number.parseFloat(amount.replace(",", "."));
+      await kitchen.addFridgeItem({
+        name: name.trim(),
+        amount: Number.isFinite(parsedAmount) ? parsedAmount : undefined,
+        unit: unit || undefined,
+        category,
+        expiresOn: expiresOn || undefined,
+      });
+      toast.success(t("fridge.form.added"));
+      setName("");
+      setAmount("");
+      setUnit("");
+      setExpiresOn("");
+    } catch (caught) {
+      toast.error(caught instanceof Error ? caught.message : t("fridge.form.error"));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const remove = async (id: string) => {
+    try {
+      await kitchen.deleteFridgeItem(id);
+      toast.success(t("fridge.removed"));
+    } catch (caught) {
+      toast.error(caught instanceof Error ? caught.message : t("fridge.form.error"));
+    }
+  };
 
   return (
     <div className="space-y-7">
@@ -63,48 +84,78 @@ export function FridgeView({
           {t("fridge.addTitle")}
         </h2>
         <form
-          className="mt-3 flex flex-col gap-3 md:flex-row md:items-center"
+          className="mt-3 space-y-3"
           onSubmit={(event) => {
             event.preventDefault();
-            setAttempted(true);
+            void submit();
           }}
         >
-          <Input
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-            placeholder={t("fridge.addPlaceholder")}
-            aria-label={t("fridge.addPlaceholder")}
-            className="h-11 flex-1 rounded-full bg-background"
-          />
-          <div className="flex flex-wrap gap-1.5" role="group" aria-label={t("fridge.addTitle")}>
-            {categoryMeta.map(({ key }) => (
-              <button
-                key={key}
-                type="button"
-                onClick={() => setCategory(key)}
-                aria-pressed={category === key}
-                className={cn(
-                  "rounded-full border px-3.5 py-2 text-xs font-semibold transition-colors",
-                  category === key
-                    ? "border-sage-foreground/30 bg-sage text-sage-foreground"
-                    : "border-border bg-card text-muted-foreground hover:text-foreground",
-                )}
-              >
-                {t(`fridge.category.${key}`)}
-              </button>
-            ))}
+          <div className="flex flex-col gap-2 md:flex-row">
+            <Input
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              placeholder={t("fridge.addPlaceholder")}
+              aria-label={t("fridge.addPlaceholder")}
+              className="h-11 flex-1 rounded-full bg-background"
+              required
+            />
+            <Input
+              value={amount}
+              onChange={(event) => setAmount(event.target.value)}
+              placeholder={t("fridge.form.amount")}
+              aria-label={t("fridge.form.amount")}
+              inputMode="decimal"
+              className="h-11 w-full rounded-full bg-background md:w-24"
+            />
+            <select
+              value={unit}
+              onChange={(event) => setUnit(event.target.value)}
+              aria-label={t("fridge.form.unit")}
+              className="h-11 w-full rounded-full border border-input bg-background px-3 text-sm md:w-32"
+            >
+              {UNIT_CHOICES.map((choice) => (
+                <option key={choice || "none"} value={choice}>
+                  {choice ? t(`unit.${choice}`) : t("fridge.form.noUnit")}
+                </option>
+              ))}
+            </select>
+            <Input
+              type="date"
+              value={expiresOn}
+              onChange={(event) => setExpiresOn(event.target.value)}
+              aria-label={t("fridge.form.expiry")}
+              className="h-11 w-full rounded-full bg-background md:w-40"
+            />
           </div>
-          <Button type="submit" className="h-11 rounded-full px-5">
-            <Plus className="mr-1 h-4 w-4" aria-hidden="true" />
-            {t("fridge.add")}
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap gap-1.5" role="group" aria-label={t("fridge.addTitle")}>
+              {categoryMeta.map(({ key }) => (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => setCategory(key)}
+                  aria-pressed={category === key}
+                  className={cn(
+                    "rounded-full border px-3.5 py-2 text-xs font-semibold transition-colors",
+                    category === key
+                      ? "border-sage-foreground/30 bg-sage text-sage-foreground"
+                      : "border-border bg-card text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  {t(`fridge.category.${key}`)}
+                </button>
+              ))}
+            </div>
+            <Button type="submit" disabled={busy} className="ml-auto h-10 rounded-full px-5">
+              {busy ? (
+                <Loader2 className="mr-1.5 h-4 w-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <Plus className="mr-1 h-4 w-4" aria-hidden="true" />
+              )}
+              {t("fridge.add")}
+            </Button>
+          </div>
         </form>
-        {attempted ? (
-          <p role="status" className="mt-3 flex items-start gap-2 rounded-xl bg-secondary px-3 py-2 text-[13px] text-secondary-foreground">
-            <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-            {t("fridge.addDemo")}
-          </p>
-        ) : null}
       </section>
 
       {soon.length ? (
@@ -119,7 +170,7 @@ export function FridgeView({
                 className="flex items-center gap-2 rounded-full border border-blush-foreground/15 bg-card/80 px-3.5 py-1.5 text-sm text-blush-foreground"
               >
                 <span className="font-semibold first-letter:uppercase">{item.name}</span>
-                <span className="text-xs opacity-80">{expiryLabel(t, item, lang)}</span>
+                <span className="text-xs opacity-80">{expiryFor(item, t, lang)}</span>
               </li>
             ))}
           </ul>
@@ -128,7 +179,7 @@ export function FridgeView({
 
       <div className="grid gap-5 md:grid-cols-3">
         {categoryMeta.map(({ key, Icon }) => {
-          const items = fridge.filter((item) => item.category === key);
+          const items = kitchen.fridge.filter((item) => item.category === key);
           return (
             <section key={key} aria-labelledby={`category-${key}`} className="paper-card p-4 md:p-5">
               <div className="flex items-center justify-between gap-2">
@@ -143,36 +194,43 @@ export function FridgeView({
               {items.length ? (
                 <ul className="mt-3 divide-y divide-border/70">
                   {items.map((item) => {
-                    const expiry = expiryLabel(t, item, lang);
+                    const expiry = expiryFor(item, t, lang);
                     const urgent = item.expiresOn ? daysUntil(item.expiresOn) <= 2 : false;
                     return (
-                      <li key={item.id} className="flex items-center justify-between gap-3 py-2">
-                        <span className="text-sm first-letter:uppercase">{item.name}</span>
-                        <span className="flex items-center gap-2 text-right">
+                      <li key={item.id} className="flex items-center justify-between gap-2 py-2">
+                        <span className="min-w-0 flex-1 text-sm first-letter:uppercase">{item.name}</span>
+                        <span className="flex shrink-0 items-center gap-2 text-right">
                           {expiry ? (
                             <span
                               className={cn(
-                                "rounded-full px-2 py-0.5 text-[10px] font-semibold",
+                                "hidden rounded-full px-2 py-0.5 text-[10px] font-semibold sm:inline",
                                 urgent ? "bg-blush text-blush-foreground" : "bg-secondary text-muted-foreground",
                               )}
                             >
                               {expiry}
                             </span>
                           ) : null}
-                          {amountLabel(t, item) ? (
+                          {item.amount !== undefined ? (
                             <span className="text-xs font-semibold tabular-nums text-muted-foreground">
-                              {amountLabel(t, item)}
+                              {formatAmount(item.amount)}
+                              {item.unit ? ` ${t(`unit.${item.unit}`)}` : ""}
                             </span>
                           ) : null}
+                          <button
+                            type="button"
+                            onClick={() => void remove(item.id)}
+                            aria-label={t("fridge.remove", { name: item.name })}
+                            className="rounded-full p-1.5 text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          </button>
                         </span>
                       </li>
                     );
                   })}
                 </ul>
               ) : (
-                <p className="mt-3 rounded-xl bg-secondary/50 px-3 py-4 text-sm text-muted-foreground">
-                  {t("fridge.empty")}
-                </p>
+                <p className="mt-3 rounded-xl bg-secondary/50 px-3 py-4 text-sm text-muted-foreground">{t("fridge.empty")}</p>
               )}
             </section>
           );
@@ -193,7 +251,7 @@ export function FridgeView({
               <li key={recipe.id} className="paper-card overflow-hidden">
                 <div className="flex items-center gap-3 border-b border-border/70 p-3">
                   <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl">
-                    <FoodArt variant={recipe.cover} accent={recipe.accent} />
+                    <RecipeCover recipe={recipe} />
                   </div>
                   <div className="min-w-0">
                     <h3 className="truncate font-display text-[15px]">{recipe.title}</h3>
@@ -204,10 +262,7 @@ export function FridgeView({
                 </div>
                 <div className="p-4">
                   <div className="h-1.5 w-full overflow-hidden rounded-full bg-secondary">
-                    <div
-                      className="h-full rounded-full bg-sage-foreground/70"
-                      style={{ width: `${Math.round(ratio * 100)}%` }}
-                    />
+                    <div className="h-full rounded-full bg-sage-foreground/70" style={{ width: `${Math.round(ratio * 100)}%` }} />
                   </div>
                   <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
                     {missing.length ? t("fridge.missing", { list: missing.join(", ") }) : t("fridge.allThere")}

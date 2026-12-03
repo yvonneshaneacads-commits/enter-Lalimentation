@@ -8,34 +8,47 @@ This project is a **Next.js (App Router) site, static by default**: without `ent
 project-root/
   ├── .enter/skills/         # Agent rules (SEO, analytics); read the matching skill before changing that area
   ├── enter/                 # Platform build tooling (withEnter, postbuild, SEO checks) — do not edit
-  ├── i18n.config.json       # Language manifest: fallback language, labels, detection aliases, direction
-  ├── enter.ga4.json         # Optional public user-owned GA4 config; null defaults, exact published hostname, consent required
+  ├── i18n.config.json       # Language manifest: English at the root, French under /fr
   ├── seo.config.json        # Site identity, indexing and AI preferences, per-page overrides
-  ├── enter.render.json      # Optional explicit static/server strategy; absence keeps static export
+  ├── enter.render.json      # Static export policy: public welcome pages, private authenticated app routes
   ├── enter.artifact.json    # Generated build facts; never edit to change rendering or admission
   ├── next.config.ts         # Project Next.js options, wrapped by withEnter() — keep the wrapper
-  ├── public/                # Static files (images, icons, og image); public/locales/{code}.json translations; regular files only, the build rejects symbolic links
+  ├── public/                # Logo, og image, icons, locales/{en,fr}.json translations
+  ├── supabase/
+  │   └── functions/import-recipe/  # Backend function: link metadata + AI recipe draft
   ├── src/
   │   ├── app/
-  │   │   ├── (root)/        # Actual homepage and default-language pages at unprefixed URLs
-  │   │   ├── _locales/     # Non-routable Next starter for explicitly requested additional languages
-  │   │   ├── global-not-found.tsx  # Static 404.html or a real server HTTP 404
-  │   │   ├── sitemap.ts     # Static entries() or bounded server publicSource enumeration
+  │   │   ├── (root)/        # English pages: welcome, recipes, recipe, fridge, plan, journal, kitchen, signin
+  │   │   ├── [lang]/        # French pages mirrored at /fr/...
+  │   │   ├── global-not-found.tsx  # Static 404.html
+  │   │   ├── sitemap.ts     # Public entries only; private routes stay out
   │   │   ├── robots.ts      # Generated from seo.config.json
-  │   │   └── globals.css    # Global styles and theme tokens
-  │   ├── components/        # Reusable components; ui/ holds shadcn components; seo/ holds <JsonLd>
+  │   │   └── globals.css    # Warm paper theme tokens and shared surface classes
+  │   ├── components/        # auth/, brand/, kitchen/ (shared-kitchen UI), seo/, ui/ (shadcn), site chrome
   │   ├── enter/             # Enter platform components (analytics, preview instrumentation) — do not edit
   │   ├── hooks/             # Custom React hooks (client-only)
-  │   ├── i18n/              # util.ts (manifest helpers; re-exported by config.ts), server.ts (getT), provider.tsx (client provider)
-  │   ├── assets/fonts/      # Licensed, committed font files; ibm-plex/ includes the optional Sans/Mono pairing
-  │   ├── lib/               # Utility functions; fonts.ts is the local-font pairing; measurement/ holds GA4 consent/events
+  │   ├── i18n/              # util.ts (manifest helpers), server.ts (getT), provider.tsx (client provider)
+  │   ├── assets/fonts/      # Licensed WOFF2 fonts: lalimentation/ (Fraunces + Nunito) with OFL licences
+  │   ├── lib/               # cloud/ (Supabase data + session), kitchen/ (types, helpers), fonts.ts, media.ts
   │   ├── seo/               # Route registry, metadata, structured data, config, bounded public-sitemap helper
+  │   ├── integrations/      # Generated Supabase client and types — do not edit
   │   └── analytics.ts       # Enter analytics bootstrap
   ├── package.json
   └── tailwind.config.ts
 ```
 
 **Important:** Whenever a module or page is added or removed, update this document immediately.
+
+## Application Modules
+
+L'alimentation is a shared household cookbook. Access is per kitchen: a signed-in member sees only their own household's recipes, fridge, plan and journal, enforced by row-level security and private photo storage. The public welcome pages are the only indexed routes; the app routes are static shells that load authorized data in the browser.
+
+- `src/components/kitchen/kitchen-provider.tsx` — session, household gate, onboarding (create/join with invite code) and mutations.
+- `src/components/kitchen/recipe-composer.tsx` — manual recipe entry and the AI link import draft.
+- `src/components/kitchen/{recipe-browser,recipe-detail,fridge-view,plan-view,journal-view}.tsx` — the four rooms.
+- `supabase/functions/import-recipe/index.ts` — fetches public page metadata/caption, asks the project AI model for a structured draft, returns `needs_text` when a page shares too little.
+- `src/lib/cloud/kitchen.ts` — scoped queries, photo upload/signed URLs, recipe/fridge/plan/journal writes.
+
 
 ## Legacy framework upgrade
 
@@ -49,7 +62,7 @@ These rules apply to static deployment, including the default with no policy. St
 - **Not available:** Server Actions (`"use server"`), `cookies()`, `headers()`, `draftMode()`, middleware/`proxy.ts`, API route handlers (other than the generated `sitemap.ts` / `robots.ts`), ISR/timed revalidation (`revalidate = false` remains a static-compatible metadata setting), `dynamicParams = true`, rewrites/redirects/headers in `next.config.ts`. Backend features use Enter Cloud (Supabase) from client components.
 - **Dynamic routes** (`[slug]`) must list every public value: `entries()` in `src/seo/routes.ts`, `generateStaticParams` and `export const dynamicParams = false` in the page.
 - **Client components:** add `"use client"` to any component using state, effects, event handlers, refs, browser APIs (`window`, `document`, `localStorage`), TanStack Query, Supabase, or interactive shadcn/Radix parts. Keep `"use client"` at the leaves; pages and layouts stay server components.
-- **Fonts:** use `next/font/local` and committed, licensed WOFF2 assets. `src/lib/fonts.ts` provides optional IBM Plex Sans (400/500/600) and Mono (400/500) exports with `--font-sans` / `--font-mono`; reuse them when that pairing is selected. Preserve the chosen family, weights and CSS-variable names when repairing a site. Obtain additional licensed families/subsets during authoring, never during a build. Avoid `next/font/google`: Next 16.4 intermittently fails to parse Google's extensionless, multi-query font URLs in both compilers. Do not switch the bundler or remove the chosen typography as a workaround.
+- **Fonts:** use `next/font/local` and committed, licensed WOFF2 assets. `src/lib/fonts.ts` exposes Fraunces (display) and Nunito (body) from `src/assets/fonts/lalimentation/` with `--font-display` / `--font-sans`; reuse the licences and variable names when extending the design. Preserve the chosen family, weights and CSS-variable names when repairing a site. Obtain additional licensed families/subsets during authoring, never during a build. Avoid `next/font/google`: Next 16.4 intermittently fails to parse Google's extensionless, multi-query font URLs in both compilers. Do not switch the bundler or remove the chosen typography as a workaround.
 - **Browser APIs** only inside `useEffect` or event handlers — the HTML is rendered in Node at build time.
 - **Environment variables:** do not use `process.env.*` / `import.meta.env.*` for app configuration; they are not available at runtime.
 

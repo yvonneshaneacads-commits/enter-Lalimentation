@@ -2,11 +2,14 @@
 
 import { ArrowLeft, Check, Clock, ExternalLink, Minus, Plus, UtensilsCrossed } from "lucide-react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { toast } from "sonner";
 
-import { FoodArt } from "@/components/kitchen/food-art";
+import { useKitchen } from "@/components/kitchen/kitchen-provider";
+import { RecipeComposer } from "@/components/kitchen/recipe-composer";
+import { RecipeCover } from "@/components/kitchen/recipe-cover";
 import { Button } from "@/components/ui/button";
 import { languagePath } from "@/i18n/util";
 import { formatAmount, formatShortDate, scaleIngredients } from "@/lib/kitchen/helpers";
@@ -33,12 +36,7 @@ function IngredientRow({ ingredient }: { ingredient: Recipe["ingredients"][numbe
             checked ? "border-primary bg-primary text-primary-foreground" : "border-input bg-background",
           )}
         >
-          <input
-            type="checkbox"
-            checked={checked}
-            onChange={(event) => setChecked(event.target.checked)}
-            className="sr-only"
-          />
+          <input type="checkbox" checked={checked} onChange={(event) => setChecked(event.target.checked)} className="sr-only" />
           <Check className={cn("h-3.5 w-3.5", !checked && "opacity-0")} aria-hidden="true" />
         </span>
         <span className="flex-1 text-sm first-letter:uppercase">{ingredient.name}</span>
@@ -53,13 +51,15 @@ function IngredientRow({ ingredient }: { ingredient: Recipe["ingredients"][numbe
   );
 }
 
-export function RecipeDetail({ lang, recipes }: { lang: string; recipes: Recipe[] }) {
+export function RecipeDetail({ lang }: { lang: string }) {
   const { t } = useTranslation();
+  const kitchen = useKitchen();
+  const router = useRouter();
   const searchParams = useSearchParams();
-  const recipe = recipes.find((item) => item.id === searchParams.get("id"));
-  const [servings, setServings] = useState(recipe?.servings ?? 0);
+  const recipe = kitchen.recipes.find((item) => item.id === searchParams.get("id"));
+  const [servings, setServings] = useState<number | null>(null);
   const [done, setDone] = useState<Set<number>>(new Set());
-  const [cookedAttempted, setCookedAttempted] = useState(false);
+  const [logging, setLogging] = useState(false);
   const backHref = languagePath(lang, "/recipes");
 
   if (!recipe) {
@@ -77,23 +77,44 @@ export function RecipeDetail({ lang, recipes }: { lang: string; recipes: Recipe[
     );
   }
 
-  const scaled = scaleIngredients(recipe.ingredients, recipe.servings, servings);
+  const effectiveServings = servings ?? recipe.servings;
+  const scaled = scaleIngredients(recipe.ingredients, recipe.servings, effectiveServings);
   const totalMinutes = recipe.prepMinutes + recipe.cookMinutes;
 
+  const handleCooked = async () => {
+    setLogging(true);
+    try {
+      await kitchen.logCooked(recipe);
+      toast.success(t("recipe.logged"));
+    } catch (caught) {
+      toast.error(caught instanceof Error ? caught.message : t("recipe.logError"));
+    } finally {
+      setLogging(false);
+    }
+  };
+
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 pb-20 pt-5 md:px-6 md:pt-8">
-      <Link
-        href={backHref}
-        className="inline-flex items-center gap-2 rounded-full px-2 py-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
-      >
-        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-        {t("recipe.back")}
-      </Link>
+    <div className="mx-auto w-full max-w-6xl px-4 pb-20 pt-4 md:px-6 md:pt-6">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <Link
+          href={backHref}
+          className="inline-flex items-center gap-2 rounded-full px-2 py-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
+        >
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          {t("recipe.back")}
+        </Link>
+        <RecipeComposer
+          recipe={recipe}
+          label={t("composer.edit")}
+          variant="outline"
+          onDeleted={() => router.push(backHref)}
+        />
+      </div>
 
       <div className="mt-5 grid items-start gap-7 lg:grid-cols-[1.05fr_1fr] lg:gap-10">
         <div className="overflow-hidden rounded-[1.75rem] shadow-paper">
           <div className="aspect-[4/3]">
-            <FoodArt variant={recipe.cover} accent={recipe.accent} />
+            <RecipeCover recipe={recipe} />
           </div>
         </div>
 
@@ -107,13 +128,12 @@ export function RecipeDetail({ lang, recipes }: { lang: string; recipes: Recipe[
                 {t(`tag.${tag}`)}
               </span>
             ))}
-            <span className="rounded-full bg-butter/70 px-3 py-1 text-[11px] font-semibold text-butter-foreground">
-              {t("recipe.sample")}
-            </span>
           </div>
 
           <h1 className="mt-4 text-[2.1rem] leading-[1.07] md:text-[2.7rem]">{recipe.title}</h1>
-          <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground md:text-base">{recipe.description}</p>
+          {recipe.description ? (
+            <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground md:text-base">{recipe.description}</p>
+          ) : null}
 
           <dl className="mt-6 grid grid-cols-3 gap-3">
             {[
@@ -144,19 +164,10 @@ export function RecipeDetail({ lang, recipes }: { lang: string; recipes: Recipe[
           </div>
 
           <div className="mt-6">
-            <Button
-              className="rounded-full px-5"
-              onClick={() => setCookedAttempted(true)}
-              aria-describedby={cookedAttempted ? "cooked-note" : undefined}
-            >
+            <Button className="rounded-full px-5" onClick={() => void handleCooked()} disabled={logging}>
               <UtensilsCrossed className="mr-1.5 h-4 w-4" aria-hidden="true" />
               {t("recipe.cookedThis")}
             </Button>
-            {cookedAttempted ? (
-              <p id="cooked-note" role="status" className="mt-2.5 rounded-xl bg-secondary px-3 py-2 text-[13px] text-secondary-foreground">
-                {t("recipe.cookedDemo")}
-              </p>
-            ) : null}
           </div>
         </div>
       </div>
@@ -170,18 +181,18 @@ export function RecipeDetail({ lang, recipes }: { lang: string; recipes: Recipe[
             <div className="flex items-center gap-1 rounded-full border border-border bg-background px-1 py-1">
               <button
                 type="button"
-                onClick={() => setServings((value) => Math.max(1, value - 1))}
+                onClick={() => setServings(Math.max(1, effectiveServings - 1))}
                 aria-label={t("recipe.fewer")}
                 className="rounded-full p-1.5 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
               >
                 <Minus className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
               <span className="min-w-14 text-center text-sm font-semibold tabular-nums">
-                {t("recipes.card.servings", { count: servings })}
+                {t("recipes.card.servings", { count: effectiveServings })}
               </span>
               <button
                 type="button"
-                onClick={() => setServings((value) => value + 1)}
+                onClick={() => setServings(effectiveServings + 1)}
                 aria-label={t("recipe.more")}
                 className="rounded-full p-1.5 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
               >
@@ -190,11 +201,15 @@ export function RecipeDetail({ lang, recipes }: { lang: string; recipes: Recipe[
             </div>
           </div>
           <p className="mt-1 text-xs text-muted-foreground">{t("recipe.scaleHint")}</p>
-          <ul className="mt-4 space-y-0.5">
-            {scaled.map((ingredient) => (
-              <IngredientRow key={`${ingredient.name}-${ingredient.amount ?? "x"}`} ingredient={ingredient} />
-            ))}
-          </ul>
+          {scaled.length ? (
+            <ul className="mt-4 space-y-0.5">
+              {scaled.map((ingredient) => (
+                <IngredientRow key={`${ingredient.name}-${ingredient.amount ?? "x"}`} ingredient={ingredient} />
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-3 text-sm text-muted-foreground">{t("recipe.noIngredients")}</p>
+          )}
         </section>
 
         <section aria-labelledby="method-heading">
@@ -202,15 +217,17 @@ export function RecipeDetail({ lang, recipes }: { lang: string; recipes: Recipe[
             <h2 id="method-heading" className="font-display text-xl">
               {t("recipe.method")}
             </h2>
-            <p className="text-xs text-muted-foreground">
-              {t("recipe.stepsDone", { done: done.size, total: recipe.steps.length })}
-            </p>
+            {recipe.steps.length ? (
+              <p className="text-xs text-muted-foreground">
+                {t("recipe.stepsDone", { done: done.size, total: recipe.steps.length })}
+              </p>
+            ) : null}
           </div>
           <ol className="mt-4 space-y-3">
             {recipe.steps.map((step, index) => {
               const complete = done.has(index);
               return (
-                <li key={step}>
+                <li key={`${index}-${step.slice(0, 24)}`}>
                   <button
                     type="button"
                     onClick={() =>
@@ -254,10 +271,10 @@ export function RecipeDetail({ lang, recipes }: { lang: string; recipes: Recipe[
               href={recipe.sourceUrl}
               target="_blank"
               rel="noreferrer noopener"
-              className="mt-5 inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
+              className="mt-5 inline-flex max-w-full items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
             >
-              <ExternalLink className="h-4 w-4" aria-hidden="true" />
-              {t("recipe.source")}
+              <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span className="truncate">{recipe.sourceUrl}</span>
             </a>
           ) : null}
         </section>

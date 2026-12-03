@@ -1,4 +1,3 @@
-import type { Recipe } from "@/lib/kitchen/types";
 import { cn } from "@/lib/utils";
 
 type Palette = {
@@ -9,7 +8,10 @@ type Palette = {
   cream: string;
 };
 
-const palettes: Record<Recipe["accent"], Palette> = {
+export type CoverVariant = "bowl" | "tart" | "bake" | "soup" | "jar" | "bread";
+export type CoverAccent = "terracotta" | "sage" | "butter" | "blush";
+
+const palettes: Record<CoverAccent, Palette> = {
   terracotta: { bg: "#F6E1D3", line: "#A9503A", fill: "#C4644B", soft: "#E7B4A2", cream: "#FDF4EA" },
   sage: { bg: "#E6EDDF", line: "#5C7153", fill: "#8CA07C", soft: "#C4D4B6", cream: "#F8FAF4" },
   butter: { bg: "#F7EDD0", line: "#A8843A", fill: "#DCB96A", soft: "#EEDAC5", cream: "#FEFAF0" },
@@ -26,13 +28,28 @@ function Steam({ line }: { line: string }) {
   );
 }
 
+const coverVariants = ["bowl", "tart", "bake", "soup", "jar", "bread"] as const;
+const coverAccents = ["terracotta", "sage", "butter", "blush"] as const;
+
+/** Stable illustrated cover for a recipe without a photo. */
+export function coverFor(seed: string): { variant: CoverVariant; accent: CoverAccent } {
+  let hash = 0;
+  for (let index = 0; index < seed.length; index += 1) {
+    hash = (hash * 31 + seed.charCodeAt(index)) >>> 0;
+  }
+  return {
+    variant: coverVariants[hash % coverVariants.length],
+    accent: coverAccents[Math.floor(hash / 7) % coverAccents.length],
+  };
+}
+
 export function FoodArt({
   variant,
   accent,
   className,
 }: {
-  variant: Recipe["cover"];
-  accent: Recipe["accent"];
+  variant: CoverVariant;
+  accent: CoverAccent;
   className?: string;
 }) {
   const p = palettes[accent];

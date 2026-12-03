@@ -52,6 +52,19 @@ export const routes = [
     access: "restricted",
     indexing: "noindex",
   },
+  {
+    id: "kitchen",
+    name: "Kitchen",
+    path: "/kitchen",
+    access: "restricted",
+    indexing: "noindex",
+  },
+  {
+    id: "signin",
+    name: "Sign in",
+    path: "/signin",
+    indexing: "noindex",
+  },
 ] satisfies RouteDefinition[];
 
 export type RouteId = (typeof routes)[number]["id"];

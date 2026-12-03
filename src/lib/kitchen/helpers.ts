@@ -78,7 +78,7 @@ export function formatAmount(value: number): string {
   const rest = Math.round((rounded - whole) * 100) / 100;
   const fraction = FRACTIONS.find(([fractionValue]) => Math.abs(fractionValue - rest) < 0.02)?.[1];
   if (fraction) return whole > 0 ? `${whole}${fraction}` : fraction;
-  const fixed = Number.isInteger(rounded) ? `${rounded}` : rounded.toFixed(1).replace(".", ",");
+  const fixed = Number.isInteger(rounded) ? `${rounded}` : rounded.toFixed(1);
   return fixed;
 }
 

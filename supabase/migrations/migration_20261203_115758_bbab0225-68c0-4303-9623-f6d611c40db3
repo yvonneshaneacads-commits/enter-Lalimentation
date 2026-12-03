@@ -1,0 +1,1 @@
+delete from public.households where id = '37c3b070-077e-4d1b-9d13-eaf6ef199223';

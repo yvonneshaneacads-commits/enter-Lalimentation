@@ -1,0 +1,169 @@
+{
+  "schema_version": 1,
+  "deployment": "static",
+  "visibility": "mixed",
+  "seo": true,
+  "reason": "L'alimentation is a shared family cookbook. The welcome page is public and indexed; the account, cookbook, fridge, week plan, journal and kitchen settings hold private household data and are rendered as static shells whose data is fetched in the browser under the signed-in member's access rules.",
+  "routes": [
+    {
+      "path": "/",
+      "rendering": "ssg",
+      "seo": true,
+      "access": "public",
+      "freshness": {
+        "mode": "build"
+      },
+      "reason": "Public welcome page with fixed marketing copy and no household data."
+    },
+    {
+      "path": "/signin",
+      "rendering": "csr",
+      "seo": false,
+      "access": "public",
+      "freshness": {
+        "mode": "client"
+      },
+      "reason": "Sign-in and sign-up form; no indexed content and no private data in the shell."
+    },
+    {
+      "path": "/recipes",
+      "rendering": "csr",
+      "seo": false,
+      "access": "authenticated",
+      "freshness": {
+        "mode": "client"
+      },
+      "reason": "Cookbook list read from the signed-in household's recipes."
+    },
+    {
+      "path": "/recipe",
+      "rendering": "csr",
+      "seo": false,
+      "access": "authenticated",
+      "freshness": {
+        "mode": "client"
+      },
+      "reason": "Single recipe selected by query string from the signed-in household's cookbook."
+    },
+    {
+      "path": "/fridge",
+      "rendering": "csr",
+      "seo": false,
+      "access": "authenticated",
+      "freshness": {
+        "mode": "client"
+      },
+      "reason": "Fridge, freezer and pantry inventory for the signed-in household."
+    },
+    {
+      "path": "/plan",
+      "rendering": "csr",
+      "seo": false,
+      "access": "authenticated",
+      "freshness": {
+        "mode": "client"
+      },
+      "reason": "Weekly meal plan and derived shopping list for the signed-in household."
+    },
+    {
+      "path": "/journal",
+      "rendering": "csr",
+      "seo": false,
+      "access": "authenticated",
+      "freshness": {
+        "mode": "client"
+      },
+      "reason": "Dated journal entries for the signed-in household."
+    },
+    {
+      "path": "/kitchen",
+      "rendering": "csr",
+      "seo": false,
+      "access": "authenticated",
+      "freshness": {
+        "mode": "client"
+      },
+      "reason": "Household settings, members and invite code for signed-in members."
+    },
+    {
+      "path": "/[lang]",
+      "rendering": "ssg",
+      "seo": true,
+      "access": "public",
+      "freshness": {
+        "mode": "build"
+      },
+      "reason": "French welcome page at /fr/ mirrors the public English home with translated copy."
+    },
+    {
+      "path": "/[lang]/signin",
+      "rendering": "csr",
+      "seo": false,
+      "access": "public",
+      "freshness": {
+        "mode": "client"
+      },
+      "reason": "Translated sign-in and sign-up form; no indexed content and no private data in the shell."
+    },
+    {
+      "path": "/[lang]/recipes",
+      "rendering": "csr",
+      "seo": false,
+      "access": "authenticated",
+      "freshness": {
+        "mode": "client"
+      },
+      "reason": "Translated cookbook list read from the signed-in household's recipes."
+    },
+    {
+      "path": "/[lang]/recipe",
+      "rendering": "csr",
+      "seo": false,
+      "access": "authenticated",
+      "freshness": {
+        "mode": "client"
+      },
+      "reason": "Translated single recipe selected from the signed-in household's cookbook."
+    },
+    {
+      "path": "/[lang]/fridge",
+      "rendering": "csr",
+      "seo": false,
+      "access": "authenticated",
+      "freshness": {
+        "mode": "client"
+      },
+      "reason": "Translated inventory for the signed-in household."
+    },
+    {
+      "path": "/[lang]/plan",
+      "rendering": "csr",
+      "seo": false,
+      "access": "authenticated",
+      "freshness": {
+        "mode": "client"
+      },
+      "reason": "Translated weekly plan for the signed-in household."
+    },
+    {
+      "path": "/[lang]/journal",
+      "rendering": "csr",
+      "seo": false,
+      "access": "authenticated",
+      "freshness": {
+        "mode": "client"
+      },
+      "reason": "Translated journal for the signed-in household."
+    },
+    {
+      "path": "/[lang]/kitchen",
+      "rendering": "csr",
+      "seo": false,
+      "access": "authenticated",
+      "freshness": {
+        "mode": "client"
+      },
+      "reason": "Translated household settings for signed-in members."
+    }
+  ]
+}

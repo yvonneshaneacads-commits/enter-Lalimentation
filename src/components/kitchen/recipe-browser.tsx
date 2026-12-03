@@ -4,15 +4,17 @@ import { Search, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { AddRecipeDialog } from "@/components/kitchen/add-recipe-dialog";
+import { useKitchen } from "@/components/kitchen/kitchen-provider";
+
 import { RecipeCard } from "@/components/kitchen/recipe-card";
+import { RecipeComposer } from "@/components/kitchen/recipe-composer";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import type { Recipe } from "@/lib/kitchen/types";
 import { cn } from "@/lib/utils";
 
-export function RecipeBrowser({ lang, recipes }: { lang: string; recipes: Recipe[] }) {
+export function RecipeBrowser({ lang }: { lang: string }) {
   const { t } = useTranslation();
+  const { recipes } = useKitchen();
   const [query, setQuery] = useState("");
   const [tag, setTag] = useState("all");
 
@@ -66,7 +68,7 @@ export function RecipeBrowser({ lang, recipes }: { lang: string; recipes: Recipe
           <p className="text-sm text-muted-foreground" aria-live="polite">
             {t("recipes.count", { count: filtered.length })}
           </p>
-          <AddRecipeDialog triggerLabel={t("recipes.add")} />
+          <RecipeComposer label={t("recipes.add")} />
         </div>
       </div>
 
